@@ -12,6 +12,7 @@ const I = {
   yt: svg('<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor"/>'),
   play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
   cima: svg('<path d="M12 19V5M6 11l6-6 6 6"/>'),
+  camadas: svg('<rect x="7" y="7" width="14" height="14" rx="2"/><path d="M3 17V5a2 2 0 0 1 2-2h12"/>'),
   fechar: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
   esq: svg('<path d="M15 6l-6 6 6 6"/>'),
   dir: svg('<path d="M9 6l6 6-6 6"/>'),
@@ -275,6 +276,16 @@ const localHtml = `
   </div>
 </section>`;
 
+const POSTS_IG = [
+  { t: 'Falar sobre algo × Executar', f: ['vos-post1-1.jpg','vos-post1-2.jpg','vos-post1-3.jpg','vos-post1-4.jpg'] },
+  { t: 'Obras que sustentam o amanhã', f: ['vos-post2-v2.jpg'] },
+  { t: '5 sinais de que a estrutura pede recuperação', f: ['vos-post3-1.jpg','vos-post3-2.jpg','vos-post3-3.jpg','vos-post3-4.jpg','vos-post3-5.jpg','vos-post3-6.jpg'] },
+  { t: 'Tratamento de fissuras com injeção de resina', f: ['vos-post4-v2.jpg'] },
+  { t: 'Uma obra é feita de...', f: ['vos-post5-1.jpg','vos-post5-2.jpg','vos-post5-3.jpg','vos-post5-4.jpg','vos-post5-5.jpg','vos-post5-6.jpg'] },
+  { t: 'Quando foi a última inspeção?', f: ['vos-post6.jpg'] },
+  { t: 'Impermeabilização especial', f: ['vos-post7.jpg'] },
+  { t: 'A especialista certa', f: ['vos-post8.jpg'] },
+];
 // ---------- HOME ----------
 const SLIDES = [['o02', 'Impermeabilização · Metro de Caracas – Venezuela'], ['o19', 'Recuperação estrutural · Complexo Viário Jacu Pêssego – SP'], ['o10', "Geomembrana de PVC · Espelho d'água do Museu do Amanhã – RJ"], ['o13', 'Reforço estrutural · Ponte Serraria – MRS Logística']];
 const home = `
@@ -387,6 +398,35 @@ const home = `
     <div class="rodape-sec"><a class="bt bt-az" href="obras.html">Ver todas as obras ${I.seta}</a></div>
   </div>
 </section>
+
+<section class="sec escuro ig-sec" id="conteudo">
+  <div class="cx">
+    <div class="cabeca rev">
+      <div><span class="selo">Nas redes</span><h2 class="tit">A obra vista <em>por dentro</em></h2></div>
+      <p>Bastidores, dicas técnicas e as pessoas por trás de cada obra. <b>Arraste para o lado</b> ou toque num post para ver todas as imagens.</p>
+    </div>
+  </div>
+  <div class="ig-car rev">
+    <div class="ig-trilho">
+      ${POSTS_IG.map((p, i) => `<button class="ig-card" data-i="${i}" aria-label="Abrir post: ${p.t}">
+        <img src="posts/${p.f[0]}" alt="${p.t}" loading="lazy" draggable="false">
+        ${p.f.length > 1 ? `<span class="ig-qtd">${I.camadas}${p.f.length}</span>` : ''}
+        <span class="ig-leg">${p.t}</span>
+      </button>`).join('')}
+    </div>
+  </div>
+  <div class="cx ig-controles">
+    <div class="ig-pontos">${POSTS_IG.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
+    <div class="ig-setas"><button class="ig-ant" aria-label="Anterior">${I.esq}</button><button class="ig-prox" aria-label="Próximo">${I.dir}</button></div>
+  </div>
+  <div class="caixa ig-caixa" aria-hidden="true">
+    <button class="cx-fechar" aria-label="Fechar">${I.fechar}</button>
+    <button class="cx-ant" aria-label="Anterior">${I.esq}</button>
+    <button class="cx-prox" aria-label="Próxima">${I.dir}</button>
+    <figure><img alt=""><figcaption></figcaption></figure>
+  </div>
+</section>
+<script>window.POSTS_IG=${JSON.stringify(POSTS_IG)}</script>
 
 <section class="sec cinza">
   <div class="cx dif">

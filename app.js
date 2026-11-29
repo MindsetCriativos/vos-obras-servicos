@@ -134,6 +134,76 @@
     location.href = `mailto:vos@vosobras.com.br?subject=${encodeURIComponent('[Site] ' + d.assunto + ' – ' + d.nome)}&body=${encodeURIComponent(corpoMsg)}`;
   }));
 
+  // carrossel dos posts (home)
+  const igT = $('.ig-trilho');
+  if (igT) {
+    const cards = $$('.ig-card', igT), pontos = $$('.ig-pontos i');
+    const passo = () => cards[1].offsetLeft - cards[0].offsetLeft;
+    const noFim = () => igT.scrollLeft >= igT.scrollWidth - igT.clientWidth - 4;
+    const idx = () => Math.round(igT.scrollLeft / passo());
+    const ir = (k) => { const max = igT.scrollWidth - igT.clientWidth; igT.scrollTo({ left: Math.min(max, Math.max(0, k) * passo()), behavior: 'smooth' }); };
+    const marca = () => { const k = noFim() ? cards.length - 1 : idx(); pontos.forEach((p, j) => p.classList.toggle('on', j === k)); };
+    igT.addEventListener('scroll', marca, { passive: true });
+    // passa sozinho; para um tempo quando a pessoa mexe
+    let auto = null, volta;
+    const iniciar = () => {
+      if (auto) return;
+      auto = setInterval(() => {
+        const r = igT.getBoundingClientRect();
+        if (r.top < innerHeight && r.bottom > 0 && !document.hidden) ir(noFim() ? 0 : idx() + 1);
+      }, 3800);
+    };
+    const pausa = () => { clearInterval(auto); auto = null; };
+    const parar = () => { pausa(); clearTimeout(volta); volta = setTimeout(iniciar, 9000); };
+    $('.ig-ant').addEventListener('click', () => { parar(); ir(idx() - 1); });
+    $('.ig-prox').addEventListener('click', () => { parar(); ir(idx() + 1); });
+    igT.addEventListener('mouseenter', pausa);
+    igT.addEventListener('mouseleave', iniciar);
+    igT.addEventListener('touchstart', parar, { passive: true });
+    iniciar();
+    // arrastar com o mouse
+    let x0 = null, s0 = 0, moveu = false;
+    igT.addEventListener('mousedown', e => { x0 = e.clientX; s0 = igT.scrollLeft; moveu = false; igT.classList.add('arrastando'); e.preventDefault(); });
+    window.addEventListener('mousemove', e => { if (x0 === null) return; const d = e.clientX - x0; if (Math.abs(d) > 5) moveu = true; igT.scrollLeft = s0 - d; });
+    window.addEventListener('mouseup', e => {
+      if (x0 === null) return;
+      const d = e.clientX - x0; x0 = null; igT.classList.remove('arrastando');
+      if (moveu) { parar(); ir(Math.round(s0 / passo()) + (d < -40 ? 1 : d > 40 ? -1 : 0)); }
+    });
+    // abrir o post com todas as imagens
+    const P = window.POSTS_IG || [];
+    const cx = $('.ig-caixa'), cImg = $('img', cx), cLeg = $('figcaption', cx);
+    let post = 0, sl = 0;
+    const mostra = () => {
+      const p = P[post];
+      cImg.src = 'posts/' + p.f[sl]; cImg.alt = p.t;
+      const bolas = p.f.length > 1 ? '<div class="ig-bolas">' + p.f.map((_, j) => '<i' + (j === sl ? ' class="on"' : '') + '></i>').join('') + '</div>' : '';
+      cLeg.innerHTML = '<small>' + (p.f.length > 1 ? (sl + 1) + ' de ' + p.f.length : 'Post') + '</small>' + p.t + bolas;
+    };
+    const abre = (i) => { post = i; sl = 0; mostra(); cx.classList.add('on'); cx.setAttribute('aria-hidden', false); corpo.style.overflow = 'hidden'; pausa(); };
+    const fecha = () => { cx.classList.remove('on'); cx.setAttribute('aria-hidden', true); corpo.style.overflow = ''; iniciar(); };
+    const anda = (d) => {
+      const n = P[post].f.length;
+      if (sl + d >= 0 && sl + d < n) sl += d;
+      else { post = (post + d + P.length) % P.length; sl = d > 0 ? 0 : P[post].f.length - 1; }
+      mostra();
+    };
+    cards.forEach(c => c.addEventListener('click', e => { if (moveu) { moveu = false; e.preventDefault(); return; } abre(+c.dataset.i); }));
+    $('.cx-fechar', cx).addEventListener('click', fecha);
+    $('.cx-ant', cx).addEventListener('click', () => anda(-1));
+    $('.cx-prox', cx).addEventListener('click', () => anda(1));
+    cx.addEventListener('click', e => { if (e.target === cx) fecha(); });
+    document.addEventListener('keydown', e => {
+      if (!cx.classList.contains('on')) return;
+      if (e.key === 'Escape') fecha();
+      if (e.key === 'ArrowLeft') anda(-1);
+      if (e.key === 'ArrowRight') anda(1);
+    });
+    let tx = null;
+    cx.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+    cx.addEventListener('touchend', e => { if (tx === null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) anda(d < 0 ? 1 : -1); tx = null; });
+  }
+
   $$('[data-ano]').forEach(el => el.textContent = new Date().getFullYear());
 
   window.addEventListener('scroll', aoRolar, { passive: true });
